@@ -18,33 +18,33 @@ const startServer = async () => {
       process.exit(1);
     });
 
-    let isShuttingDown = false;
+    // let isShuttingDown = false;
 
-    const shutdown = (signal) => {
-      if (isShuttingDown) {
-        return;
-      }
+    // const shutdown = (signal) => {
+    //   if (isShuttingDown) {
+    //     return;
+    //   }
 
-      isShuttingDown = true;
-      console.log(`\n${signal} received. Shutting down gracefully...`);
+    //   isShuttingDown = true;
+    //   console.log(`\n${signal} received. Shutting down gracefully...`);
 
-      server.close(async (error) => {
-        try {
-          if (error) {
-            throw error;
-          }
+    //   server.close(async (error) => {
+    //     try {
+    //       if (error) {
+    //         throw error;
+    //       }
 
-          await disconnectDatabase();
-          process.exit(0);
-        } catch (shutdownError) {
-          console.error(`Graceful shutdown failed: ${shutdownError.message}`);
-          process.exit(1);
-        }
-      });
-    };
+    //       await disconnectDatabase();
+    //       process.exit(0);
+    //     } catch (shutdownError) {
+    //       console.error(`Graceful shutdown failed: ${shutdownError.message}`);
+    //       process.exit(1);
+    //     }
+    //   });
+    // };
 
-    process.on('SIGINT', () => shutdown('SIGINT'));
-    process.on('SIGTERM', () => shutdown('SIGTERM'));
+    // process.on('SIGINT', () => shutdown('SIGINT'));
+    // process.on('SIGTERM', () => shutdown('SIGTERM'));
   } catch (error) {
     console.error(`Failed to start LifeTrack API: ${error.message}`);
     process.exit(1);
