@@ -15,7 +15,7 @@ const app = express();
 // Hide the Express signature from responses.
 app.disable('x-powered-by');
 
-const clientUrl = process.env.CLIENT_URL || 'http://localhost:5173';
+const clientUrl = process.env.CLIENT_URL || 'https://lifetrackclient.vercel.app';
 
 // Security headers and cross-origin access for the configured frontend only.
 app.use(helmet());
