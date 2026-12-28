@@ -1,5 +1,6 @@
 import { Router } from 'express';
-import { getDatabaseStatus } from '../config/db.js';
+import { connectDatabase, pingDatabase } from '../config/db.js';
+import { ensureDatabaseConnection } from '../middlewares/database.middleware.js';
 import { sendError, sendSuccess } from '../utils/response.js';
 import authRoutes from '../modules/auth/routes.js';
 import userRoutes from '../modules/user/routes.js';
@@ -17,11 +18,21 @@ const router = Router();
 
 /**
  * GET /api/health
- * Reports the API, server, and MongoDB connection status.
+ * Verifies the API and MongoDB connectivity by connecting if needed and
+ * running a ping against the live database.
  */
-router.get('/health', (request, response) => {
-  const databaseStatus = getDatabaseStatus();
-  const isDatabaseConnected = databaseStatus === 'connected';
+router.get('/health', async (request, response) => {
+  let isDatabaseConnected = false;
+
+  try {
+    await connectDatabase();
+    isDatabaseConnected = await pingDatabase();
+  } catch (error) {
+    // The connection error is logged in config/db.js; keep the response generic.
+    isDatabaseConnected = false;
+  }
+
+  const databaseStatus = isDatabaseConnected ? 'connected' : 'disconnected';
 
   const healthData = {
     api: 'ok',
@@ -44,6 +55,10 @@ router.get('/health', (request, response) => {
     data: healthData,
   });
 });
+
+// Every remaining API route needs a live MongoDB connection. The middleware
+// uses the cached connection, so serverless requests do not reconnect each time.
+router.use(ensureDatabaseConnection);
 
 router.use('/auth', authRoutes);
 router.use('/users', userRoutes);
